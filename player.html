@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Now Playing — You & Me, Since Aug 12</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            min-height: 100%;
+            background: #0a0a0a;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            padding: 14px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(0,0,0,0.9);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .nav-left { display: flex; align-items: center; gap: 16px; }
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem; color: #e50914; letter-spacing: 0.05em;
+        }
+        .nav-back {
+            font-size: 0.78rem; color: rgba(255,255,255,0.4);
+            cursor: pointer; display: flex; align-items: center; gap: 5px;
+            transition: color 0.2s;
+        }
+        .nav-back:hover { color: #fff; }
+        .nav-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic; font-size: 0.88rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* ── Main player ── */
+        .player-wrap {
+            width: 100%;
+            background: #000;
+            position: relative;
+        }
+        .player-video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            display: block;
+            background: #000;
+            max-height: 56vw;
+        }
+
+        /* Episode info overlay at bottom of player */
+        .player-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+            padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 4vw, 2rem);
+        }
+        .player-ep-badge {
+            font-size: 0.65rem; font-weight: 600;
+            color: #e50914; letter-spacing: 0.15em; text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .player-ep-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            letter-spacing: 0.04em; color: #fff; margin-bottom: 4px;
+        }
+        .player-ep-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.82rem, 2.2vw, 0.95rem);
+            color: rgba(255,255,255,0.5); line-height: 1.5;
+            max-width: 560px;
+        }
+
+        /* ── Content area ── */
+        .content { padding: clamp(1rem, 4vw, 2rem) clamp(1rem, 4vw, 2rem); }
+
+        /* Section label */
+        .section-label {
+            font-size: 0.7rem; font-weight: 600;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 0.18em; text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-label::after {
+            content: ''; flex: 1; height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        /* ── Episode list ── */
+        .ep-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 2rem; }
+
+        .ep-item {
+            display: flex; gap: 14px; align-items: flex-start;
+            padding: 12px 10px; border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            text-decoration: none; color: inherit;
+        }
+        .ep-item:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.08); }
+        .ep-item.active {
+            background: rgba(229,9,20,0.08);
+            border-color: rgba(229,9,20,0.25);
+        }
+
+        .ep-thumb {
+            width: clamp(90px, 22vw, 130px);
+            aspect-ratio: 16/9;
+            border-radius: 5px;
+            background: #1a1a1a;
+            flex-shrink: 0; overflow: hidden; position: relative;
+        }
+        .ep-thumb video {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .ep-thumb-placeholder {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #1a0505, #2d0a0a);
+        }
+        .ep-play-icon {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.3);
+            opacity: 0; transition: opacity 0.2s;
+            font-size: 1.4rem;
+        }
+        .ep-item:hover .ep-play-icon { opacity: 1; }
+        .ep-item.active .ep-play-icon { opacity: 1; background: rgba(229,9,20,0.3); }
+
+        .ep-body { flex: 1; min-width: 0; }
+        .ep-num-row {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 3px;
+        }
+        .ep-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem; color: rgba(255,255,255,0.15);
+            line-height: 1;
+        }
+        .ep-num.active-num { color: #e50914; }
+        .ep-now-playing {
+            font-size: 0.58rem; font-weight: 700;
+            color: #e50914; letter-spacing: 0.12em;
+            text-transform: uppercase; background: rgba(229,9,20,0.12);
+            border: 1px solid rgba(229,9,20,0.3);
+            padding: 2px 6px; border-radius: 3px;
+        }
+        .ep-title {
+            font-size: clamp(0.82rem, 2.2vw, 0.92rem);
+            font-weight: 600; color: #fff; margin-bottom: 2px;
+        }
+        .ep-date {
+            font-size: 0.65rem; color: rgba(255,255,255,0.22);
+            margin-bottom: 4px;
+        }
+        .ep-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.85rem, 2vw, 0.82rem);
+            color: rgba(255,255,255,0.38); line-height: 1.5;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .ep-duration {
+            font-size: 0.62rem; color: rgba(255,255,255,0.18);
+            white-space: nowrap; padding-top: 4px; flex-shrink: 0;
+        }
+
+        /* ── Progress bar under thumb ── */
+        .ep-progress {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 3px; background: rgba(255,255,255,0.1); border-radius: 0 0 5px 5px;
+        }
+        .ep-progress-fill {
+            height: 100%; background: #e50914; border-radius: inherit;
+        }
+
+        /* ── Footer ── */
+        .page-footer {
+            padding: 2rem clamp(1rem, 4vw, 2rem) 3rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column;
+            align-items: center; gap: 6px;
+        }
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem; color: rgba(229,9,20,0.3);
+        }
+        .footer-sig {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem; color: rgba(229,9,20,0.5);
+        }
+        .footer-sub {
+            font-size: 0.6rem; color: rgba(255,255,255,0.12);
+            letter-spacing: 0.12em; text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <div class="nav-left">
+        <div class="nav-logo">RLOVE</div>
+        <div class="nav-back" onclick="history.back()">← Back</div>
+    </div>
+    <div class="nav-title">You &amp; Me, Since Aug 12</div>
+</div>
+
+<!-- Player -->
+<div class="player-wrap">
+    <video
+        id="mainVideo"
+        class="player-video"
+        controls
+        playsinline
+        style="display:none">
+    </video>
+    <div id="playerPlaceholder" style="aspect-ratio:16/9; max-height:56vw; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#0d0d0d; gap:0.6rem;">
+        <div style="font-size:3rem; opacity:0.2">▶</div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:1.3rem; color:rgba(255,255,255,0.2); letter-spacing:0.08em;">Select an episode below</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.82rem; color:rgba(255,255,255,0.15);">scroll down and choose a moment ↓</div>
+    </div>
+    <div class="player-overlay" id="playerOverlay" style="display:none">
+        <div class="player-ep-badge" id="nowBadge"></div>
+        <div class="player-ep-title" id="nowTitle"></div>
+        <div class="player-ep-desc" id="nowDesc"></div>
+    </div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <div class="section-label">All Episodes</div>
+
+    <div class="ep-list" id="epList">
+
+        <!-- Episode 1 -->
+        <div class="ep-item" onclick="playEp(this, 0)">
+            <div class="ep-thumb">
+                <video src="assets/edit-1.mp4" muted preload="metadata" style="pointer-events:none"></video>
+                <div class="ep-play-icon">▶</div>
+                <div class="ep-progress"><div class="ep-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="ep-body">
+                <div class="ep-num-row">
+                    <div class="ep-num">01</div>
+                </div>
+                <div class="ep-title">Little Moments</div>
+                <div class="ep-desc">The kind of moments that look small to the world but feel enormous to the people inside them.</div>
+            </div>
+        </div>
+
+        <!-- Episode 2 -->
+        <div class="ep-item" onclick="playEp(this, 1)">
+            <div class="ep-thumb">
+                <video src="assets/edit-2.mp4" muted preload="metadata" style="pointer-events:none"></video>
+                <div class="ep-play-icon">▶</div>
+                <div class="ep-progress"><div class="ep-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="ep-body">
+                <div class="ep-num-row"><div class="ep-num">02</div></div>
+                <div class="ep-title">Between the Scenes</div>
+                <div class="ep-desc">The conversations, laughter, and chaos that never make it into the highlight reel.</div>
+            </div>
+        </div>
+
+        <!-- Episode 3 -->
+        <div class="ep-item" onclick="playEp(this, 2)">
+            <div class="ep-thumb">
+                <video src="assets/edit-3.mp4" muted preload="metadata" style="pointer-events:none"></video>
+                <div class="ep-play-icon">▶</div>
+                <div class="ep-progress"><div class="ep-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="ep-body">
+                <div class="ep-num-row"><div class="ep-num">03</div></div>
+                <div class="ep-title">This Happened Too</div>
+                <div class="ep-desc">Another memory. Another moment the universe casually decided to keep</div>
+            </div>
+        </div>
+
+        <!-- Episode 4 -->
+        <div class="ep-item" onclick="playEp(this, 3)">
+            <div class="ep-thumb">
+                <video src="assets/edit-4.mp4" muted preload="metadata" style="pointer-events:none"></video>
+                <div class="ep-play-icon">▶</div>
+                <div class="ep-progress"><div class="ep-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="ep-body">
+                <div class="ep-num-row"><div class="ep-num">04</div></div>
+                <div class="ep-title">Unscripted</div>
+                <div class="ep-desc">Two people just enjoying their sexy date</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add more episodes note -->
+    <div style="padding: 12px 10px; border: 1px dashed rgba(255,255,255,0.08); border-radius:6px; display:flex; gap:12px; align-items:center;">
+        <div style="font-size:1.4rem; opacity:0.3">＋</div>
+        <div>
+            <div style="font-size:0.82rem; color:rgba(255,255,255,0.25); font-weight:600;">More episodes coming...</div>
+            <div style="font-size:0.72rem; color:rgba(255,255,255,0.15); font-style:italic; margin-top:2px; font-family:'Cormorant Garamond',serif;">This story doesn't have an ending. That's the best part.</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="page-footer">
+    <div class="footer-logo">RLOVE ORIGINALS</div>
+    <div class="footer-sig">yours, Ranjeet</div>
+    <div class="footer-sub">streaming since aug 12, 2024 · never stopping</div>
+</div>
+
+<script>
+    const episodes = [
+        {
+            src: 'assets/edit-1.mp4',
+            badge: '▶ \u00a0Now Playing — Episode 1',
+            title: 'Random but Ours',
+            desc: 'Nothing cinematic. Nothing scripted. Just two people making ordinary moments unforgettable.'
+        },
+        {
+            src: 'assets/chaos.mp4',
+            badge: '▶ \u00a0Now Playing — Episode 2',
+            title: 'Between the Scenes',
+            desc: 'The conversations, laughter, and chaos that never make it into the highlight reel.'
+        },
+        {
+            src: 'assets/edit-3.mp4',
+            badge: '▶ \u00a0Now Playing — Episode 3',
+            title: 'Burger King',
+            desc: 'First real date. He forgot what food was the moment she walked in. Rated the best episode by everyone.'
+        },
+        {
+            src: 'assets/edit-4.mp4',
+            badge: '▶ \u00a0Now Playing — Episode 4',
+            title: 'She Said Yes',
+            desc: 'The scene the entire season was building toward. He asked. She said yes. The best day.'
+        },
+    ];
+
+    const mainVideo = document.getElementById('mainVideo');
+    const nowBadge  = document.getElementById('nowBadge');
+    const nowTitle  = document.getElementById('nowTitle');
+    const nowDesc   = document.getElementById('nowDesc');
+
+    function playEp(el, idx) {
+        // Clear all active states
+        document.querySelectorAll('.ep-item').forEach(e => {
+            e.classList.remove('active');
+            e.querySelector('.ep-num')?.classList.remove('active-num');
+            const badge = e.querySelector('.ep-now-playing');
+            if (badge) badge.remove();
+        });
+
+        // Set active
+        el.classList.add('active');
+        el.querySelector('.ep-num').classList.add('active-num');
+
+        // Add now playing badge
+        const badge = document.createElement('div');
+        badge.className = 'ep-now-playing';
+        badge.textContent = '▶ Now Playing';
+        el.querySelector('.ep-num-row').appendChild(badge);
+
+        // Update player
+        const ep = episodes[idx];
+        mainVideo.src = ep.src;
+        mainVideo.style.display = 'block';
+        mainVideo.load();
+        mainVideo.play().catch(() => {});
+        document.getElementById('playerPlaceholder').style.display = 'none';
+        document.getElementById('playerOverlay').style.display = 'block';
+        nowBadge.textContent = ep.badge;
+        nowTitle.textContent = ep.title;
+        nowDesc.textContent = ep.desc;
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Auto-advance to next episode
+    mainVideo.addEventListener('ended', () => {
+        const activeIdx = [...document.querySelectorAll('.ep-item')].findIndex(e => e.classList.contains('active'));
+        const items = document.querySelectorAll('.ep-item');
+        if (activeIdx < items.length - 1) {
+            playEp(items[activeIdx + 1], activeIdx + 1);
+        }
+    });
+</script>
+</body>
+</html>

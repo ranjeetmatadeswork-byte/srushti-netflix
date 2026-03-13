@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>You & Me, Since Aug 12</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            background: #0a0a0a;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ── Loading screen ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            transition: opacity 0.8s ease;
+        }
+
+        #loader.gone {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            background: linear-gradient(135deg, #e50914, #b20710);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.05em;
+            animation: logoPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.6
+            }
+        }
+
+        .loader-bar-wrap {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            height: 100%;
+            background: #e50914;
+            border-radius: 2px;
+            animation: loadBar 2.5s ease forwards;
+        }
+
+        @keyframes loadBar {
+            from {
+                width: 0
+            }
+
+            to {
+                width: 100%
+            }
+        }
+
+        .loader-text {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent);
+        }
+
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: #e50914;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 92vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: clamp(1.5rem, 5vw, 3rem);
+            padding-top: 80px;
+            overflow: hidden;
+        }
+
+        /* Cinematic background gradient */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 60% 30%, rgba(229, 9, 20, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 70%, rgba(155, 35, 53, 0.06) 0%, transparent 50%),
+                linear-gradient(to bottom, #0a0a0a 0%, #111 40%, #0a0a0a 100%);
+        }
+
+        /* Floating film grain */
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* Decorative film strip top */
+        .film-strip {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: repeating-linear-gradient(90deg,
+                    transparent 0px, transparent 18px,
+                    rgba(229, 9, 20, 0.3) 18px, rgba(229, 9, 20, 0.3) 22px);
+        }
+
+        /* Poster area */
+        .hero-poster {
+            position: absolute;
+            right: clamp(-20px, -2vw, 0px);
+            top: 60px;
+            bottom: 0;
+            width: clamp(200px, 45vw, 360px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poster-card {
+            width: 100%;
+            max-width: 280px;
+            aspect-ratio: 2/3;
+            border-radius: 8px;
+            background: linear-gradient(160deg, #1a0505 0%, #2d0a0a 30%, #0d0d0d 100%);
+            border: 1px solid rgba(229, 9, 20, 0.2);
+            box-shadow: -20px 0 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(229, 9, 20, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poster-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(229, 9, 20, 0.12), transparent 60%);
+        }
+
+        .poster-title-small {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.6rem, 1.5vw, 0.75rem);
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .poster-heart {
+            font-size: clamp(2rem, 5vw, 3rem);
+            position: relative;
+            z-index: 1;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08)
+            }
+        }
+
+        .poster-names {
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            color: #fff;
+            text-align: center;
+            line-height: 1.1;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .poster-amp {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.9em;
+            color: #e50914;
+            display: block;
+        }
+
+        .poster-date {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+            color: rgba(229, 9, 20, 0.7);
+            letter-spacing: 0.2em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .poster-tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.55rem, 1.3vw, 0.65rem);
+            color: rgba(255, 255, 255, 0.2);
+            text-align: center;
+            line-height: 1.4;
+            position: relative;
+            z-index: 1;
+        }
+
+        .poster-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e50914;
+            color: #fff;
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            padding: 3px 6px;
+            border-radius: 3px;
+        }
+
+        /* Hero text */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: clamp(280px, 55vw, 520px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(229, 9, 20, 0.15);
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #e50914;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.4rem, 9vw, 5.5rem);
+            line-height: 0.9;
+            letter-spacing: 0.02em;
+            color: #fff;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.4rem;
+        }
+
+        .hero-title span {
+            color: #e50914;
+        }
+
+        .hero-tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        /* Meta row */
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .meta-chip {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            padding: 3px 8px;
+        }
+
+        .meta-chip.green {
+            color: #46d369;
+            border-color: rgba(70, 211, 105, 0.3);
+        }
+
+        .meta-chip.red {
+            color: #e50914;
+            border-color: rgba(229, 9, 20, 0.3);
+        }
+
+        /* Buttons */
+        .hero-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-play {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: background 0.2s;
+        }
+
+        .btn-play:hover {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-more {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(109, 109, 110, 0.7);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-more:hover {
+            background: rgba(109, 109, 110, 0.5);
+        }
+
+        /* Gradient fade to content */
+        .hero-fade {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: linear-gradient(to bottom, transparent, #0a0a0a);
+            pointer-events: none;
+        }
+
+        /* ── Sections ── */
+        .section {
+            padding: clamp(1rem, 4vw, 2rem) clamp(1.2rem, 5vw, 3rem);
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Synopsis */
+        .synopsis {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1rem, 2.8vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.8;
+            font-weight: 300;
+            max-width: 680px;
+        }
+
+        .synopsis em {
+            color: #fff;
+            font-style: italic;
+        }
+
+        /* Cast */
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 40vw, 200px), 1fr));
+            gap: 12px;
+        }
+
+        .cast-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 14px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .cast-card:hover {
+            background: rgba(229, 9, 20, 0.06);
+            border-color: rgba(229, 9, 20, 0.2);
+        }
+
+        .cast-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cast-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+
+        .cast-role {
+            font-size: 0.7rem;
+            color: #e50914;
+            font-weight: 500;
+            margin-bottom: 6px;
+            letter-spacing: 0.04em;
+        }
+
+        .cast-desc {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        /* Details row */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 35vw, 180px), 1fr));
+            gap: 16px;
+        }
+
+        .detail-block {}
+
+        .detail-block-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .detail-block-value {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* Reviews */
+        .reviews-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 640px;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 2px solid #e50914;
+            border-radius: 0 6px 6px 0;
+            padding: 12px 16px;
+        }
+
+        .review-stars {
+            color: #e50914;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .review-author {
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        /* Episode list — key moments */
+        .ep-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ep-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px 12px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .ep-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .ep-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            color: rgba(255, 255, 255, 0.12);
+            min-width: 28px;
+            line-height: 1;
+        }
+
+        .ep-body {
+            flex: 1;
+        }
+
+        .ep-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .ep-date {
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.25);
+            margin-bottom: 5px;
+        }
+
+        .ep-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.0rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.5;
+        }
+
+        .ep-duration {
+            font-size: 0.68rem;
+            color: rgba(255, 255, 255, 0.2);
+            white-space: nowrap;
+            padding-top: 4px;
+        }
+
+        /* Footer */
+        .cert-footer-bar {
+            padding: 2rem clamp(1.2rem, 5vw, 3rem) 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            color: rgba(229, 9, 20, 0.4);
+        }
+
+        .footer-sig {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: rgba(229, 9, 20, 0.6);
+        }
+
+        .footer-sub {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.15);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* Animate in */
+        .reveal {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loading screen -->
+    <div id="loader">
+        <div class="loader-logo">RLOVE</div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar"></div>
+        </div>
+        <div class="loader-text">Loading something real...</div>
+    </div>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-logo">RLOVE</div>
+        <div class="nav-links">
+            <span>Home</span>
+            <span>Our Story</span>
+            <span>♡</span>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="film-strip"></div>
+
+        <!-- Poster -->
+        <div class="hero-poster">
+            <div class="poster-card">
+                <div class="poster-badge">NEW</div>
+                <div class="poster-title-small">A true story</div>
+                <div class="poster-heart">💗</div>
+                <div class="poster-names">
+                    Srushti
+                    <span class="poster-amp">&amp;</span>
+                    Ranjeet
+                </div>
+                <div class="poster-date">SINCE AUG 12</div>
+                <div class="poster-tagline">"He replied to a note.<br>She said Yep.<br>Nothing was ever the same."</div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="hero-content">
+            <div class="hero-badge">⭐ &nbsp; Based on a True Story</div>
+            <div class="hero-title">
+                YOU &amp; ME,<br>
+                <span>SINCE AUG 12</span>
+            </div>
+            <div class="hero-tagline">
+                "He replied to a note. She said Yep.<br>Neither of them knew what that meant yet."
+            </div>
+            <div class="hero-meta">
+                <span class="meta-chip green">● Ongoing</span>
+                <span class="meta-chip">2024 – forever</span>
+                <span class="meta-chip red">★★★★★</span>
+                <span class="meta-chip">Romance · True Story</span>
+                <span class="meta-chip">Kolhapur</span>
+            </div>
+            <div class="hero-btns">
+                <button class="btn-play">▶ &nbsp; Play</button>
+                <button class="btn-more">ℹ &nbsp; More Info</button>
+            </div>
+        </div>
+
+        <div class="hero-fade"></div>
+    </div>
+
+    <!-- Synopsis -->
+    <div class="section reveal">
+        <div class="section-label">Synopsis</div>
+        <div class="synopsis">
+            Two letters. That’s all it takes.
+
+            What begins as a casual conversation slowly turns into something neither of them expected — late-night talks
+            that stretch for hours, inside jokes only they understand, and the quiet comfort of finding someone who just
+            gets you.
+
+            There are no dramatic movie moments here. No grand gestures or perfectly written scripts. Just small things
+            that somehow mean everything: the way her voice softens when she laughs, the way his day feels different the
+            moment her message appears, the strange and beautiful feeling of realizing someone has become important
+            without you noticing when it happened.
+
+            <em>You & ME</em> Since Aug 12 tells the story of two ordinary people who met in the most ordinary way possible —
+            and somehow became the most extraordinary part of each other’s lives.
+
+            No one planned it.
+            No one saw it coming.
+
+            But somehow, it feels like it was always meant to happen.
+        </div>
+    </div>
+
+    <!-- Cast -->
+    <div class="section reveal">
+        <div class="section-label">Cast</div>
+        <div class="cast-grid">
+
+            <div class="cast-card">
+                <div class="cast-avatar">🌸</div>
+                <div class="cast-name">Srushti</div>
+                <div class="cast-role">as: Herself — the one he didn't see coming</div>
+                <div class="cast-desc">Walks in like it's nothing. Makes everything better without trying. Has no idea
+                    of the damage she causes just by existing in a room. Delivers choki choki every time. Scientifically
+                    undefeatable.</div>
+            </div>
+
+            <div class="cast-card">
+                <div class="cast-avatar">🖤</div>
+                <div class="cast-name">Ranjeet</div>
+                <div class="cast-role">as: The One Who Stayed</div>
+                <div class="cast-desc">Noticed everything about her before he said anything. The kind of person who
+                    shows up quietly and stays completely. Asked for nothing. Gave everything. Wrote her name on the
+                    internet because he wanted the world to know she deserves to be celebrated — every single day.</div>
+            </div>
+
+            <div class="cast-card">
+                <div class="cast-avatar">🎵</div>
+                <div class="cast-name">The Weeknd</div>
+                <div class="cast-role">as: The Reason Any Of This Happened</div>
+                <div class="cast-desc">Didn't do anything on purpose. Somehow responsible for everything. Deserves a
+                    producer credit. Owes them nothing and gave them everything.</div>
+            </div>
+
+            <div class="cast-card">
+                <div class="cast-avatar">📺</div>
+                <div class="cast-name">The First Frost</div>
+                <div class="cast-role">as: The Show They Watch Together</div>
+                <div class="cast-desc">Playing quietly on Viki while two people pretend they're just watching a kdrama
+                    and not quietly becoming each other's favourite thing.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Key Moments / Episodes -->
+    <div class="section reveal">
+        <div class="section-label">Key Moments — Season 1</div>
+        <div class="ep-list">
+
+            <div class="ep-item">
+                <div class="ep-num">01</div>
+                <div class="ep-body">
+                    <div class="ep-title">The Note</div>
+                    <div class="ep-date">12 August 2024</div>
+                    <div class="ep-desc">He sees a Weeknd note on her story. Types a reply. Deletes it. Types it again.
+                        Sends it. The rest is this entire film.</div>
+                </div>
+                <div class="ep-duration">2 words sent</div>
+            </div>
+
+            <div class="ep-item">
+                <div class="ep-num">02</div>
+                <div class="ep-body">
+                    <div class="ep-title">Yep.</div>
+                    <div class="ep-date">12 August 2024</div>
+                    <div class="ep-desc">She replies with one word. Three letters. The most important message in this
+                        story. Scientists are still studying the impact.</div>
+                </div>
+                <div class="ep-duration">3 letters. forever.</div>
+            </div>
+
+            <div class="ep-item">
+                <div class="ep-num">03</div>
+                <div class="ep-body">
+                    <div class="ep-title">The Tattoo Scene</div>
+                    <div class="ep-date">5 September 2024</div>
+                    <div class="ep-desc">She picks up a pen and redraws a tattoo on his hand. First time she ever
+                        touches him. He does not move. He does not breathe. He is not okay.</div>
+                </div>
+                <div class="ep-duration">one pen. one hand.</div>
+            </div>
+
+            <div class="ep-item">
+                <div class="ep-num">04</div>
+                <div class="ep-body">
+                    <div class="ep-title">Burger King</div>
+                    <div class="ep-date">23 January 2025</div>
+                    <div class="ep-desc">First real date. He orders the wrong thing twice. She shows up looking like
+                        that. He forgets what food is. Rated best episode by all reviewers.</div>
+                </div>
+                <div class="ep-duration">1 date. 0 recovery</div>
+            </div>
+
+            <div class="ep-item">
+                <div class="ep-num">05</div>
+                <div class="ep-body">
+                    <div class="ep-title">She Said Yes</div>
+                    <div class="ep-date">27 March 2025</div>
+                    <div class="ep-desc">The scene everyone was waiting for. He asked. She said yes. The universe
+                        exhaled. Ranjeet.exe has been running at full capacity ever since.</div>
+                </div>
+                <div class="ep-duration">the best day</div>
+            </div>
+
+            <div class="ep-item">
+                <div class="ep-num">06</div>
+                <div class="ep-body">
+                    <div class="ep-title">Ok Jaanu</div>
+                    <div class="ep-date">August 2025 · afternoon</div>
+                    <div class="ep-desc">Their first movie together. He spends more time watching her face than the
+                        screen. He is not sorry at all.</div>
+                </div>
+                <div class="ep-duration">1 film. 0 regrets</div>
+            </div>
+
+            <div class="ep-item" style="border:1px dashed rgba(255,255,255,0.08); border-radius:6px;">
+                <div class="ep-num" style="color:rgba(229,9,20,0.3);">+</div>
+                <div class="ep-body">
+                    <div class="ep-title" style="color:rgba(255,255,255,0.3);">More episodes being written...</div>
+                    <div class="ep-date">Coming soon · every day</div>
+                    <div class="ep-desc">Season 2, 3, 4... This story doesn't have an ending written yet. That's the
+                        best part.</div>
+                </div>
+                <div class="ep-duration">ongoing</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="section reveal">
+        <div class="section-label">Details</div>
+        <div class="details-grid">
+            <div class="detail-block">
+                <div class="detail-block-label">Genre</div>
+                <div class="detail-block-value">Romance · Slice of Life · Based on True Events</div>
+            </div>
+            <div class="detail-block">
+                <div class="detail-block-label">Release Date</div>
+                <div class="detail-block-value">12 August 2024 · streaming forever</div>
+            </div>
+            <div class="detail-block">
+                <div class="detail-block-label">Runtime</div>
+                <div class="detail-block-value">Ongoing · no end date announced</div>
+            </div>
+            <div class="detail-block">
+                <div class="detail-block-label">Location</div>
+                <div class="detail-block-value">Kolhapur, Maharashtra · also his heart</div>
+            </div>
+            <div class="detail-block">
+                <div class="detail-block-label">Director</div>
+                <div class="detail-block-value">The Universe · produced by The Weeknd</div>
+            </div>
+            <div class="detail-block">
+                <div class="detail-block-label">Rating</div>
+                <div class="detail-block-value">★★★★★ · unanimous · no notes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    <div class="section reveal">
+        <div class="section-label">Critics' Reviews</div>
+        <div class="reviews-list">
+
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"I've watched a lot of love stories. This one is different. You can feel that
+                    it's real. The tattoo scene alone deserves every award that exists."</div>
+                <div class="review-author">— The Universe &nbsp;·&nbsp; Verified Reviewer</div>
+            </div>
+
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"I was in it from the first episode. When she said 'Yep' — I knew. I don't know
+                    how to explain it. I just knew."</div>
+                <div class="review-author">— Ranjeet's Heart &nbsp;·&nbsp; Biased But Honest</div>
+            </div>
+
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"I had nothing to do with this and yet somehow I'm credited as a producer.
+                    Honoured. Truly."</div>
+                <div class="review-author">— The Weeknd &nbsp;·&nbsp; Honorary Executive Producer</div>
+            </div>
+
+            <div class="review-card">
+                <div class="review-stars">★★★★★</div>
+                <div class="review-text">"She did not notice she was the main character until someone made a whole
+                    website about it. Typical her. That's also why she's the main character."</div>
+                <div class="review-author">— Everyone Who Has Ever Met Her &nbsp;·&nbsp; All Of Them</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="cert-footer-bar reveal">
+        <div class="footer-logo">RLOVE ORIGINALS</div>
+        <div class="footer-sig">yours, Ranjeet</div>
+        <div class="footer-sub">streaming since aug 12, 2024 · never stopping</div>
+    </div>
+
+    <script>
+        // Loader
+        setTimeout(() => {
+            document.getElementById('loader').classList.add('gone');
+        }, 2800);
+
+        // Scroll reveal
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); observer.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        revealEls.forEach(el => observer.observe(el));
+
+        // Play button → redirect to video player
+        document.querySelector('.btn-play').addEventListener('click', () => {
+            window.location.href = 'player.html';
+        });
+    </script>
+</body>
+
+</html>
